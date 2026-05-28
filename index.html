@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOXBOX — Умный очиститель воздуха с живым мхом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#1a1a1a;
+  --bg4:#222222;
+  --surface:#161616;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --text:#f5f5f5;
+  --text2:#a0a0a0;
+  --text3:#666;
+  --accent:#e8ff47;
+  --accent2:#c8e820;
+  --accent-dark:#1a1e00;
+  --radius:20px;
+  --radius-sm:12px;
+  --radius-xs:8px;
+  --transition:0.4s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"]{
+  --bg:#f4f4f0;
+  --bg2:#efefeb;
+  --bg3:#e8e8e4;
+  --bg4:#deded8;
+  --surface:#fafaf8;
+  --border:rgba(0,0,0,0.08);
+  --border2:rgba(0,0,0,0.14);
+  --text:#0f0f0f;
+  --text2:#555;
+  --text3:#999;
+  --accent:#1a1e00;
+  --accent2:#2a2f00;
+  --accent-dark:#e8ff47;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+  line-height:1.6;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  background:rgba(10,10,10,0.6);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:background var(--transition),border-color var(--transition);
+}
+[data-theme="light"] nav{background:rgba(244,244,240,0.6)}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-size:22px;font-weight:800;
+  letter-spacing:-0.5px;
+  color:var(--text);
+  text-decoration:none;
+}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{
+  font-size:14px;color:var(--text2);text-decoration:none;
+  transition:color 0.2s;letter-spacing:0.02em;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.theme-toggle{
+  width:44px;height:24px;border-radius:12px;
+  background:var(--bg4);border:1px solid var(--border2);
+  cursor:pointer;position:relative;transition:background var(--transition);
+}
+.theme-toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--text2);
+  transition:transform 0.3s,background 0.3s;
+}
+[data-theme="light"] .theme-toggle::after{transform:translateX(20px);background:var(--text)}
+.btn-nav{
+  padding:8px 20px;border-radius:100px;
+  background:var(--accent);color:var(--accent-dark);
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  border:none;cursor:pointer;transition:opacity 0.2s,transform 0.2s;
+}
+.btn-nav:hover{opacity:0.85;transform:scale(0.97)}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:120px 48px 80px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 20%, rgba(232,255,71,0.07) 0%, transparent 60%),
+             radial-gradient(ellipse 40% 40% at 20% 80%, rgba(232,255,71,0.04) 0%, transparent 50%);
+  pointer-events:none;
+}
+[data-theme="light"] .hero-bg{
+  background:radial-gradient(ellipse 80% 60% at 50% 20%, rgba(26,30,0,0.06) 0%, transparent 60%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border-radius:100px;
+  border:1px solid var(--border2);
+  background:var(--bg2);
+  font-size:13px;color:var(--text2);
+  margin-bottom:36px;
+  animation:fadeUp 0.6s ease both;
+}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(52px,7vw,96px);
+  font-weight:800;line-height:1.0;
+  letter-spacing:-3px;
+  max-width:900px;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+.hero h1 .accent{color:var(--accent)}
+.hero-sub{
+  font-size:clamp(16px,2vw,20px);
+  color:var(--text2);font-weight:300;
+  max-width:520px;margin:24px auto 0;
+  line-height:1.7;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.hero-cta{
+  display:flex;gap:12px;justify-content:center;
+  margin-top:44px;
+  animation:fadeUp 0.6s 0.3s ease both;
+}
+.btn-primary{
+  padding:16px 36px;border-radius:100px;
+  background:var(--accent);color:var(--accent-dark);
+  font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;
+  border:none;cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.btn-primary:hover{transform:scale(1.03);box-shadow:0 0 40px rgba(232,255,71,0.25)}
+.btn-secondary{
+  padding:16px 36px;border-radius:100px;
+  background:transparent;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:16px;font-weight:400;
+  border:1px solid var(--border2);cursor:pointer;
+  transition:background 0.2s,border-color 0.2s;
+}
+.btn-secondary:hover{background:var(--bg2)}
+.hero-trust{
+  display:flex;align-items:center;gap:24px;justify-content:center;
+  margin-top:56px;
+  animation:fadeUp 0.6s 0.4s ease both;
+}
+.trust-stat{text-align:center}
+.trust-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--text)}
+.trust-label{font-size:12px;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase;margin-top:2px}
+.trust-div{width:1px;height:40px;background:var(--border)}
+.hero-visual{
+  width:min(520px,90vw);height:320px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--bg2);
+  margin:56px auto 0;
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.6s 0.25s ease both;
+}
+.hero-visual-inner{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.hero-glow{
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle, rgba(232,255,71,0.15) 0%, transparent 70%);
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:0.7}50%{transform:scale(1.15);opacity:1}}
+.hero-product-label{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--text3);
+}
+.canvas-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:40px 40px;
+  opacity:0.5;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION */
+section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.section-label{
+  font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(36px,4vw,56px);font-weight:800;
+  letter-spacing:-2px;line-height:1.1;
+  max-width:640px;
+}
+.section-title .muted{color:var(--text3)}
+
+/* BENTO GRID */
+.bento{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:16px;
+  margin-top:56px;
+}
+.bento-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:32px;
+  transition:border-color 0.2s,transform 0.2s;
+  overflow:hidden;position:relative;
+}
+.bento-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.bento-card.col-8{grid-column:span 8}
+.bento-card.col-3{grid-column:span 3}
+.bento-card.col-4{grid-column:span 4}
+.bento-card.col-6{grid-column:span 6}
+.bento-card.col-5{grid-column:span 5}
+.bento-card.col-7{grid-column:span 7}
+.bento-card.col-12{grid-column:span 12}
+.bento-card.tall{min-height:360px}
+.bento-card .card-icon{
+  width:48px;height:48px;border-radius:var(--radius-xs);
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:20px;
+}
+.bento-card .card-title{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:700;
+  letter-spacing:-0.5px;margin-bottom:10px;line-height:1.2;
+}
+.bento-card .card-desc{font-size:15px;color:var(--text2);line-height:1.7;max-width:420px}
+.bento-card.accent-card{
+  background:var(--accent);
+  border-color:transparent;
+}
+.bento-card.accent-card .card-title,.bento-card.accent-card .card-desc{color:var(--accent-dark)}
+.bento-card.accent-card .card-icon{background:rgba(26,30,0,0.12);border-color:rgba(26,30,0,0.15)}
+.stat-big{
+  font-family:'Syne',sans-serif;
+  font-size:72px;font-weight:800;letter-spacing:-3px;
+  line-height:1;color:var(--accent);
+  margin-bottom:8px;
+}
+.stat-sub{font-size:15px;color:var(--text2)}
+.tag-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{
+  padding:5px 14px;border-radius:100px;
+  background:var(--bg3);border:1px solid var(--border);
+  font-size:13px;color:var(--text2);
+}
+.perf-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.perf-label{font-size:13px;color:var(--text2);width:100px;flex-shrink:0}
+.perf-bar-wrap{flex:1;height:6px;border-radius:3px;background:var(--bg4)}
+.perf-bar{height:6px;border-radius:3px;background:var(--accent);transition:width 1.2s ease}
+.perf-val{font-size:13px;font-weight:500;width:36px;text-align:right}
+.ba-container{
+  position:relative;width:100%;height:180px;
+  border-radius:var(--radius-sm);overflow:hidden;
+  margin-top:20px;cursor:ew-resize;
+  user-select:none;
+}
+.ba-before,.ba-after{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:40px;font-weight:800;
+}
+.ba-before{background:var(--bg4);color:var(--text3);border-radius:var(--radius-sm)}
+.ba-after{background:var(--accent);color:var(--accent-dark);clip-path:inset(0 50% 0 0)}
+.ba-handle{
+  position:absolute;top:0;bottom:0;width:2px;
+  background:white;left:50%;transform:translateX(-50%);
+}
+.ba-handle::after{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:32px;height:32px;border-radius:50%;
+  background:white;border:2px solid var(--bg4);
+}
+.ba-label{
+  position:absolute;bottom:12px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:100px;
+}
+.ba-label.before{left:12px;background:var(--bg3);color:var(--text2)}
+.ba-label.after{right:12px;background:var(--accent-dark);color:var(--accent)}
+[data-theme="light"] .ba-label.after{background:rgba(26,30,0,0.8);color:var(--accent-dark)}
+
+/* PRODUCT / CHECKOUT */
+.product-section-wrap{
+  background:var(--bg);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.product-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:64px;align-items:center;
+}
+.product-visual{
+  aspect-ratio:1;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.product-glow{
+  width:60%;height:60%;border-radius:50%;
+  transition:background 0.4s;
+}
+.product-grid-lines{
+  position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 39px,var(--border) 39px,var(--border) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,var(--border) 39px,var(--border) 40px);
+}
+.product-info .kicker{
+  font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:20px;
+}
+.product-info h2{
+  font-family:'Syne',sans-serif;font-size:clamp(32px,3vw,48px);
+  font-weight:800;letter-spacing:-2px;line-height:1.1;
+  margin-bottom:20px;
+}
+.product-info p{font-size:16px;color:var(--text2);line-height:1.7;margin-bottom:32px}
+.config-section{margin-bottom:28px}
+.config-label{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px}
+.color-swatches{display:flex;gap:10px}
+.swatch{
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:border-color 0.2s,transform 0.2s;
+}
+.swatch.active{border-color:var(--text);transform:scale(1.1)}
+.variant-btns{display:flex;gap:8px;flex-wrap:wrap}
+.variant-btn{
+  padding:8px 18px;border-radius:var(--radius-xs);
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);font-size:14px;cursor:pointer;
+  transition:background 0.2s,border-color 0.2s,color 0.2s;
+  font-family:'DM Sans',sans-serif;
+}
+.variant-btn.active{background:var(--bg2);border-color:var(--border2);color:var(--text)}
+.price-block{display:flex;align-items:baseline;gap:12px;margin-bottom:28px}
+.price-old{font-size:18px;color:var(--text3);text-decoration:line-through}
+.price-new{
+  font-family:'Syne',sans-serif;font-size:44px;font-weight:800;
+  letter-spacing:-2px;color:var(--text);
+}
+.price-badge{
+  padding:4px 12px;border-radius:100px;
+  background:rgba(232,255,71,0.15);
+  color:var(--accent);font-size:13px;font-weight:500;
+  border:1px solid rgba(232,255,71,0.2);
+}
+[data-theme="light"] .price-badge{background:rgba(26,30,0,0.1);color:var(--accent);border-color:rgba(26,30,0,0.15)}
+.btn-checkout{
+  width:100%;padding:18px;border-radius:var(--radius-sm);
+  background:var(--accent);color:var(--accent-dark);
+  font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;
+  border:none;cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-checkout:hover{transform:scale(1.02);box-shadow:0 8px 40px rgba(232,255,71,0.2)}
+.checkout-note{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  margin-top:14px;font-size:13px;color:var(--text3);
+}
+
+/* CONTACTS */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px}
+.contact-form{display:flex;flex-direction:column;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:13px;color:var(--text2)}
+.form-input{
+  padding:14px 18px;border-radius:var(--radius-xs);
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;
+  outline:none;transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--border2)}
+.form-input::placeholder{color:var(--text3)}
+textarea.form-input{resize:vertical;min-height:110px}
+.contact-info{display:flex;flex-direction:column;gap:24px}
+.contact-item{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:20px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--border);
+}
+.contact-item-icon{
+  width:40px;height:40px;border-radius:var(--radius-xs);
+  background:var(--bg3);display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.contact-item-text .label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.contact-item-text a{color:var(--text);text-decoration:none;font-size:15px;transition:color 0.2s}
+.contact-item-text a:hover{color:var(--accent)}
+
+/* FAQ */
+.faq-list{margin-top:48px;display:flex;flex-direction:column;gap:2px}
+.faq-item{border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.faq-q{
+  width:100%;padding:22px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:none;border:none;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;
+  cursor:pointer;text-align:left;gap:16px;
+  transition:background 0.2s;
+}
+.faq-q:hover{background:var(--bg2)}
+.faq-arrow{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:16px;transition:transform 0.3s,background 0.2s;
+}
+.faq-item.open .faq-arrow{transform:rotate(45deg);background:var(--accent)}
+.faq-item.open .faq-arrow span{color:var(--accent-dark)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.4s ease,padding 0.3s;
+}
+.faq-item.open .faq-a{max-height:300px}
+.faq-a-inner{padding:0 28px 22px;font-size:15px;color:var(--text2);line-height:1.7}
+
+/* PAGE HERO (for inner pages) */
+.page-hero{
+  padding:160px 48px 80px;
+  max-width:1200px;
+  margin:0 auto;
+}
+.page-hero .page-label{
+  font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+}
+.page-hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(40px,5vw,72px);
+  font-weight:800;letter-spacing:-3px;line-height:1.05;
+  max-width:700px;
+}
+.page-hero h1 .muted{color:var(--text3)}
+.page-hero p{
+  font-size:18px;color:var(--text2);
+  max-width:480px;margin-top:20px;line-height:1.7;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:48px;
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:1200px;margin:0 auto;
+}
+.footer-logo{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text)
+}
+.footer-logo span{color:var(--accent)}
+.footer-links{display:flex;gap:28px}
+.footer-links a{font-size:13px;color:var(--text3);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:13px;color:var(--text3)}
+
+/* DRAWER */
+.drawer-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;
+  opacity:0;pointer-events:none;transition:opacity var(--transition);
+}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);
+  background:var(--bg2);border-left:1px solid var(--border);
+  z-index:201;transform:translateX(100%);
+  transition:transform var(--transition);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-header{
+  padding:28px 32px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.drawer-header h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700}
+.drawer-close{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg4);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;color:var(--text);
+  transition:background 0.2s;
+}
+.drawer-close:hover{background:var(--bg3)}
+.drawer-body{padding:32px;flex:1;display:flex;flex-direction:column;gap:20px}
+.drawer-summary{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:20px;
+}
+.drawer-summary .row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;color:var(--text2);padding:6px 0;
+}
+.drawer-summary .row.total{
+  border-top:1px solid var(--border);margin-top:8px;padding-top:14px;
+  font-size:16px;font-weight:500;color:var(--text);
+}
+.drawer-footer{
+  padding:24px 32px;border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.step-indicator{
+  display:flex;gap:8px;margin-bottom:24px;
+}
+.step-dot{
+  flex:1;height:3px;border-radius:2px;background:var(--bg4);
+  transition:background 0.3s;
+}
+.step-dot.active{background:var(--accent)}
+.drawer-step{display:none}
+.drawer-step.active{display:block}
+.success-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:rgba(232,255,71,0.1);border:1px solid rgba(232,255,71,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;margin:0 auto 20px;
+}
+
+/* MAP placeholder */
+.map-placeholder{
+  height:280px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;margin-top:40px;
+}
+.map-grid{
+  position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 29px,var(--border) 29px,var(--border) 30px),
+    repeating-linear-gradient(90deg,transparent,transparent 29px,var(--border) 29px,var(--border) 30px);
+}
+.map-pin{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 6px rgba(232,255,71,0.2);
+  position:relative;z-index:1;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  section{padding:70px 20px}
+  .hero{padding:100px 20px 60px}
+  .product-grid,.contact-grid{grid-template-columns:1fr;gap:32px}
+  .bento-card.col-8,.bento-card.col-4,.bento-card.col-3,.bento-card.col-6,.bento-card.col-5,.bento-card.col-7{grid-column:span 12}
+  footer{flex-direction:column;gap:24px;text-align:center;padding:32px 20px}
+  .footer-links{flex-wrap:wrap;justify-content:center}
+  .page-hero{padding:120px 20px 60px}
+}
+@media(max-width:600px){
+  .hero h1{letter-spacing:-1.5px}
+  .hero-trust{gap:16px}
+  .trust-num{font-size:22px}
+}
+
+/* ===================== MOXBOX SVG 3D MODEL ===================== */
+.hero-visual-3d {
+  width: min(420px, 92vw);
+  height: 440px;
+  background: transparent;
+  border: none;
+  position: relative;
+  overflow: visible;
+  margin: 56px auto 0;
+  animation: fadeUp 0.6s 0.25s ease both;
+}
+.hero-visual-aura {
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(ellipse 70% 50% at 50% 60%,
+    rgba(100,200,80,0.10) 0%,
+    rgba(232,255,71,0.06) 40%,
+    transparent 70%);
+  pointer-events: none;
+  animation: breathe 5s ease-in-out infinite;
+}
+.moxbox-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 24px 48px rgba(0,0,0,0.55))
+          drop-shadow(0 8px 20px rgba(80,180,60,0.15));
+  animation: modelFloat 6s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+/* Product section model */
+.product-visual-3d {
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.moxbox-svg-product {
+  width: 85%;
+  height: 85%;
+  filter: drop-shadow(0 16px 32px rgba(0,0,0,0.5))
+          drop-shadow(0 4px 12px rgba(80,180,60,0.12));
+  animation: modelFloat 6s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+/* LED animations */
+.mox-led {
+  animation: ledPulse 3s ease-in-out infinite;
+}
+.mox-led-blue {
+  animation: bluePulse 2s ease-in-out infinite;
+}
+.mox-led-green {
+  animation: greenBlink 4s ease-in-out infinite;
+}
+
+/* Floating data labels */
+.mox-float-label {
+  animation: floatLabel 4s ease-in-out infinite;
+}
+
+/* Fan blade spin */
+.fan-blade {
+  animation: fanSpin 1.5s linear infinite;
+}
+
+@keyframes modelFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(0.3deg); }
+  66% { transform: translateY(-4px) rotate(-0.2deg); }
+}
+@keyframes ledPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+@keyframes bluePulse {
+  0%, 100% { opacity: 1; filter: url(#glow); }
+  50% { opacity: 0.6; }
+}
+@keyframes greenBlink {
+  0%, 90%, 100% { opacity: 1; }
+  95% { opacity: 0.1; }
+}
+@keyframes floatLabel {
+  0%, 100% { transform: translateY(0px); opacity: 0.85; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes fanSpin {
+  from { transform: translate(83px,135px) rotate(0deg) translate(-83px,-135px); }
+  to { transform: translate(83px,135px) rotate(360deg) translate(-83px,-135px); }
+}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#home" onclick="showPage('home')">MOX<span>BOX</span></a>
+  <ul class="nav-links">
+    <li><a href="#features" onclick="showPage('home'); setTimeout(()=>document.getElementById('features').scrollIntoView({behavior:'smooth'}),50)">Особенности</a></li>
+    <li><a href="#how" onclick="showPage('home'); setTimeout(()=>document.getElementById('how').scrollIntoView({behavior:'smooth'}),50)">Как работает</a></li>
+    <li><a href="#product" onclick="showPage('home'); setTimeout(()=>document.getElementById('product').scrollIntoView({behavior:'smooth'}),50)">Продукт</a></li>
+    <li><a href="#contacts" onclick="showPage('contacts')" id="nav-contacts">Контакты</a></li>
+    <li><a href="#faq" onclick="showPage('faq')" id="nav-faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Сменить тему"></button>
+    <button class="btn-nav" onclick="openDrawer()">Купить</button>
+  </div>
+</nav>
+
+<!-- ==================== PAGE: HOME ==================== -->
+<div id="page-home">
+
+<!-- HERO -->
+<div style="padding-top:72px">
+  <div style="position:relative">
+    <div class="hero-bg"></div>
+    <div class="hero">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Уже предзаказано: <strong>1,200+</strong> единиц
+      </div>
+      <h1>Живой мох.<br>Чистый <span class="accent">воздух</span></h1>
+      <p class="hero-sub">MOXBOX — умный очиститель воздуха, который использует настоящий живой мох вместо химических фильтров. Природная биофильтрация под управлением Arduino — автоматически, бесшумно, экологично.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="openDrawer()">Купить сейчас</button>
+        <button class="btn-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Как это работает ↓</button>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-stat">
+          <div class="trust-num">4.9★</div>
+          <div class="trust-label">Рейтинг</div>
+        </div>
+        <div class="trust-div"></div>
+        <div class="trust-stat">
+          <div class="trust-num">2 400</div>
+          <div class="trust-label">Клиентов</div>
+        </div>
+        <div class="trust-div"></div>
+        <div class="trust-stat">
+          <div class="trust-num">100%</div>
+          <div class="trust-label">Натуральное</div>
+        </div>
+      </div>
+      <!-- MOXBOX 3D SVG Model -->
+      <div class="hero-visual hero-visual-3d" id="heroModel">
+        <div class="hero-visual-aura"></div>
+        <svg class="moxbox-svg" viewBox="0 0 380 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="acrylicFront" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:rgba(200,220,200,0.18)"/>
+              <stop offset="40%" style="stop-color:rgba(160,200,160,0.10)"/>
+              <stop offset="100%" style="stop-color:rgba(120,160,120,0.06)"/>
+            </linearGradient>
+            <linearGradient id="acrylicTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:rgba(220,240,220,0.22)"/>
+              <stop offset="100%" style="stop-color:rgba(180,210,180,0.10)"/>
+            </linearGradient>
+            <linearGradient id="acrylicRight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:rgba(140,180,140,0.14)"/>
+              <stop offset="100%" style="stop-color:rgba(100,140,100,0.06)"/>
+            </linearGradient>
+            <linearGradient id="baseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#c8c8c8"/>
+              <stop offset="50%" style="stop-color:#b0b0b0"/>
+              <stop offset="100%" style="stop-color:#909090"/>
+            </linearGradient>
+            <linearGradient id="baseTop" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#d8d8d8"/>
+              <stop offset="100%" style="stop-color:#b8b8b8"/>
+            </linearGradient>
+            <linearGradient id="mossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#6abf55"/>
+              <stop offset="60%" style="stop-color:#4a9e3a"/>
+              <stop offset="100%" style="stop-color:#2d7a25"/>
+            </linearGradient>
+            <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#3a2810"/>
+              <stop offset="100%" style="stop-color:#251a0a"/>
+            </linearGradient>
+            <linearGradient id="ledGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:rgba(232,255,71,0)"/>
+              <stop offset="20%" style="stop-color:rgba(232,255,71,0.9)"/>
+              <stop offset="50%" style="stop-color:rgba(255,255,200,1)"/>
+              <stop offset="80%" style="stop-color:rgba(232,255,71,0.9)"/>
+              <stop offset="100%" style="stop-color:rgba(232,255,71,0)"/>
+            </linearGradient>
+            <linearGradient id="fanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#3a3a3a"/>
+              <stop offset="100%" style="stop-color:#1a1a1a"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="mossGlow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="ledGlow">
+              <feGaussianBlur stdDeviation="5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <clipPath id="boxClip">
+              <rect x="68" y="58" width="210" height="250" rx="8"/>
+            </clipPath>
+            <clipPath id="rightClip">
+              <polygon points="278,58 340,88 340,308 278,308"/>
+            </clipPath>
+          </defs>
+          <ellipse cx="192" cy="390" rx="120" ry="18" fill="rgba(0,0,0,0.35)" filter="url(#glow)"/>
+          <polygon points="278,340 340,365 340,378 278,353" fill="#888"/>
+          <rect x="68" y="340" width="210" height="14" rx="0" fill="url(#baseGrad)"/>
+          <polygon points="68,340 278,340 340,365 130,365" fill="url(#baseTop)"/>
+          <line x1="68" y1="340" x2="278" y2="340" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+          <polygon points="278,268 340,296 340,340 278,312" fill="rgba(30,40,30,0.85)" stroke="rgba(100,160,100,0.15)" stroke-width="0.5"/>
+          <rect x="68" y="268" width="210" height="72" fill="rgba(20,28,20,0.92)" stroke="rgba(100,160,100,0.12)" stroke-width="0.5"/>
+          <rect x="90" y="285" width="56" height="38" rx="4" fill="#1a2a1a" stroke="rgba(100,200,100,0.2)" stroke-width="1"/>
+          <rect x="94" y="289" width="48" height="30" rx="3" fill="#0f1f0f"/>
+          <circle cx="118" cy="304" r="10" fill="#2a3a2a" stroke="rgba(100,200,100,0.3)" stroke-width="1"/>
+          <circle cx="118" cy="304" r="6" fill="#1a2a1a"/>
+          <circle cx="118" cy="304" r="2" fill="#4a8a4a"/>
+          <path d="M148,295 Q160,290 168,295 Q175,300 175,310" stroke="rgba(100,200,255,0.5)" stroke-width="2" fill="none"/>
+          <rect x="178" y="280" width="80" height="52" rx="3" fill="#0a2a4a" stroke="rgba(0,150,255,0.3)" stroke-width="1"/>
+          <rect x="182" y="284" width="72" height="44" rx="2" fill="#0d3560"/>
+          <line x1="185" y1="296" x2="250" y2="296" stroke="rgba(0,200,100,0.4)" stroke-width="0.8"/>
+          <line x1="185" y1="304" x2="250" y2="304" stroke="rgba(0,200,100,0.4)" stroke-width="0.8"/>
+          <line x1="185" y1="312" x2="250" y2="312" stroke="rgba(0,200,100,0.4)" stroke-width="0.8"/>
+          <rect x="210" y="292" width="20" height="16" rx="1" fill="#1a4a8a" stroke="rgba(0,150,255,0.5)" stroke-width="0.8"/>
+          <circle cx="248" cy="288" r="3" fill="#00ff88" filter="url(#glow)" opacity="0.9" class="mox-led-green"/>
+          <polygon points="278,58 340,88 340,268 278,238" fill="url(#acrylicRight)" stroke="rgba(180,220,180,0.3)" stroke-width="1"/>
+          <line x1="278" y1="90" x2="340" y2="120" stroke="rgba(200,240,200,0.15)" stroke-width="0.5"/>
+          <line x1="278" y1="130" x2="340" y2="160" stroke="rgba(200,240,200,0.15)" stroke-width="0.5"/>
+          <rect x="68" y="58" width="210" height="210" rx="0" fill="url(#acrylicFront)" stroke="rgba(180,220,180,0.25)" stroke-width="1"/>
+          <polygon points="68,58 140,58 100,268 68,268" fill="rgba(255,255,255,0.03)"/>
+          <line x1="160" y1="58" x2="150" y2="268" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <rect x="70" y="195" width="206" height="28" clip-path="url(#boxClip)" fill="url(#soilGrad)"/>
+          <rect x="72" y="197" width="202" height="4" fill="rgba(0,0,0,0.3)"/>
+          <ellipse cx="100" cy="204" rx="6" ry="2" fill="rgba(0,0,0,0.2)"/>
+          <ellipse cx="150" cy="206" rx="8" ry="2" fill="rgba(0,0,0,0.15)"/>
+          <ellipse cx="220" cy="203" rx="5" ry="2" fill="rgba(0,0,0,0.2)"/>
+          <rect x="70" y="138" width="206" height="58" clip-path="url(#boxClip)" fill="#2d6b20"/>
+          <g clip-path="url(#boxClip)" filter="url(#mossGlow)">
+            <ellipse cx="80" cy="152" rx="12" ry="8" fill="#5aad40"/>
+            <ellipse cx="100" cy="146" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="118" cy="153" rx="13" ry="9" fill="#4fa035"/>
+            <ellipse cx="138" cy="145" rx="11" ry="8" fill="#62b845"/>
+            <ellipse cx="155" cy="151" rx="12" ry="9" fill="#5aad40"/>
+            <ellipse cx="172" cy="145" rx="10" ry="7" fill="#70c855"/>
+            <ellipse cx="190" cy="152" rx="13" ry="8" fill="#4fa035"/>
+            <ellipse cx="208" cy="146" rx="11" ry="8" fill="#62b845"/>
+            <ellipse cx="225" cy="153" rx="12" ry="9" fill="#5aad40"/>
+            <ellipse cx="244" cy="147" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="262" cy="152" rx="9" ry="8" fill="#4fa035"/>
+            <ellipse cx="88" cy="165" rx="11" ry="7" fill="#4fa035"/>
+            <ellipse cx="108" cy="159" rx="12" ry="8" fill="#62b845"/>
+            <ellipse cx="128" cy="166" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="148" cy="160" rx="13" ry="8" fill="#5aad40"/>
+            <ellipse cx="165" cy="167" rx="11" ry="9" fill="#70c855"/>
+            <ellipse cx="182" cy="160" rx="12" ry="7" fill="#62b845"/>
+            <ellipse cx="200" cy="166" rx="10" ry="8" fill="#4fa035"/>
+            <ellipse cx="218" cy="159" rx="13" ry="9" fill="#5aad40"/>
+            <ellipse cx="237" cy="165" rx="11" ry="7" fill="#6abf50"/>
+            <ellipse cx="255" cy="160" rx="10" ry="8" fill="#4fa035"/>
+            <circle cx="105" cy="148" r="2" fill="rgba(180,255,120,0.6)"/>
+            <circle cx="158" cy="153" r="1.5" fill="rgba(180,255,120,0.5)"/>
+            <circle cx="210" cy="147" r="2" fill="rgba(180,255,120,0.6)"/>
+            <circle cx="250" cy="155" r="1.5" fill="rgba(180,255,120,0.4)"/>
+          </g>
+          <line x1="186" y1="136" x2="186" y2="175" stroke="rgba(150,200,255,0.7)" stroke-width="1.5"/>
+          <rect x="182" y="128" width="8" height="10" rx="1" fill="#2a4a8a" stroke="rgba(100,180,255,0.5)" stroke-width="0.8"/>
+          <g clip-path="url(#rightClip)" opacity="0.6">
+            <polygon points="278,195 340,222 340,240 278,213" fill="url(#soilGrad)"/>
+            <polygon points="278,138 340,165 340,195 278,165" fill="#2d6b20"/>
+            <ellipse cx="300" cy="152" rx="8" ry="5" fill="#5aad40"/>
+            <ellipse cx="320" cy="148" rx="7" ry="5" fill="#62b845"/>
+          </g>
+          <rect x="68" y="95" width="30" height="80" fill="rgba(20,20,20,0.9)" stroke="rgba(100,200,100,0.25)" stroke-width="1"/>
+          <line x1="68" y1="106" x2="98" y2="106" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="116" x2="98" y2="116" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="126" x2="98" y2="126" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="136" x2="98" y2="136" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="146" x2="98" y2="146" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="156" x2="98" y2="156" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="166" x2="98" y2="166" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <circle cx="83" cy="135" r="14" fill="url(#fanGrad)" stroke="rgba(60,60,60,0.8)" stroke-width="1"/>
+          <circle cx="83" cy="135" r="9" fill="#262626"/>
+          <g transform="translate(83,135)" class="fan-blade">
+            <path d="M0,-8 Q4,-4 3,0 Q-1,2 0,-8" fill="rgba(70,70,70,0.9)"/>
+            <path d="M8,0 Q4,4 0,3 Q-2,-1 8,0" fill="rgba(70,70,70,0.9)"/>
+            <path d="M0,8 Q-4,4 -3,0 Q1,-2 0,8" fill="rgba(70,70,70,0.9)"/>
+            <path d="M-8,0 Q-4,-4 0,-3 Q2,1 -8,0" fill="rgba(70,70,70,0.9)"/>
+          </g>
+          <circle cx="83" cy="135" r="3" fill="#3a3a3a"/>
+          <g transform="translate(278,98) skewY(-20)">
+            <rect x="22" y="0" width="22" height="66" fill="rgba(20,20,20,0.9)" stroke="rgba(100,200,100,0.25)" stroke-width="0.8"/>
+            <line x1="22" y1="10" x2="44" y2="10" stroke="rgba(80,80,80,0.8)" stroke-width="1.2"/>
+            <line x1="22" y1="20" x2="44" y2="20" stroke="rgba(80,80,80,0.8)" stroke-width="1.2"/>
+            <line x1="22" y1="30" x2="44" y2="30" stroke="rgba(80,80,80,0.8)" stroke-width="1.2"/>
+            <line x1="22" y1="40" x2="44" y2="40" stroke="rgba(80,80,80,0.8)" stroke-width="1.2"/>
+            <line x1="22" y1="50" x2="44" y2="50" stroke="rgba(80,80,80,0.8)" stroke-width="1.2"/>
+            <circle cx="33" cy="33" r="11" fill="url(#fanGrad)" stroke="rgba(60,60,60,0.8)" stroke-width="0.8"/>
+            <circle cx="33" cy="33" r="7" fill="#262626"/>
+          </g>
+          <polygon points="278,38 340,68 340,88 278,58" fill="#b0b0b0" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+          <polygon points="68,38 278,38 340,68 130,68" fill="url(#acrylicTop)" stroke="rgba(200,240,200,0.3)" stroke-width="1"/>
+          <rect x="68" y="30" width="210" height="10" rx="2" fill="#c8c8c8" stroke="rgba(255,255,255,0.4)" stroke-width="0.5"/>
+          <polygon points="278,30 340,58 340,68 278,40" fill="#a8a8a8"/>
+          <rect x="72" y="58" width="200" height="4" rx="2" fill="url(#ledGrad)" filter="url(#ledGlow)" class="mox-led"/>
+          <rect x="72" y="62" width="200" height="30" fill="rgba(232,255,71,0.04)" clip-path="url(#boxClip)"/>
+          <rect x="240" y="33" width="28" height="12" rx="6" fill="#1a1a1a" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+          <rect x="242" y="35" width="10" height="8" rx="4" fill="#2a2a2a"/>
+          <circle cx="258" cy="39" r="3.5" fill="#3399ff" filter="url(#glow)" class="mox-led-blue"/>
+          <circle cx="258" cy="39" r="2" fill="#66bbff"/>
+          <g opacity="0.7">
+            <circle cx="198" cy="39" r="1.2" fill="#3a3a3a"/>
+            <circle cx="204" cy="39" r="1.2" fill="#3a3a3a"/>
+            <circle cx="210" cy="39" r="1.2" fill="#3a3a3a"/>
+            <circle cx="216" cy="39" r="1.2" fill="#3a3a3a"/>
+            <circle cx="222" cy="39" r="1.2" fill="#3a3a3a"/>
+            <circle cx="201" cy="44" r="1.2" fill="#3a3a3a"/>
+            <circle cx="207" cy="44" r="1.2" fill="#3a3a3a"/>
+            <circle cx="213" cy="44" r="1.2" fill="#3a3a3a"/>
+            <circle cx="219" cy="44" r="1.2" fill="#3a3a3a"/>
+          </g>
+          <text x="102" y="110" font-family="'Syne', sans-serif" font-size="13" font-weight="800" fill="rgba(255,255,255,0.15)" letter-spacing="2">MOXBOX</text>
+          <g class="mox-float-label" style="animation-delay:0s">
+            <rect x="8" y="108" width="56" height="28" rx="6" fill="rgba(20,20,20,0.85)" stroke="rgba(100,200,100,0.3)" stroke-width="1"/>
+            <text x="36" y="121" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="8" fill="#66cc66">CO₂</text>
+            <text x="36" y="132" text-anchor="middle" font-family="'Syne', sans-serif" font-size="9" font-weight="700" fill="rgba(255,255,255,0.9)">↓ 42%</text>
+          </g>
+          <g class="mox-float-label" style="animation-delay:0.5s">
+            <rect x="318" y="130" width="56" height="28" rx="6" fill="rgba(20,20,20,0.85)" stroke="rgba(232,255,71,0.3)" stroke-width="1"/>
+            <text x="346" y="143" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="8" fill="#e8ff47">O₂</text>
+            <text x="346" y="154" text-anchor="middle" font-family="'Syne', sans-serif" font-size="9" font-weight="700" fill="rgba(255,255,255,0.9)">↑ 38%</text>
+          </g>
+          <g class="mox-float-label" style="animation-delay:1s">
+            <rect x="318" y="175" width="56" height="28" rx="6" fill="rgba(20,20,20,0.85)" stroke="rgba(100,180,255,0.3)" stroke-width="1"/>
+            <text x="346" y="188" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="8" fill="#66aaff">H₂O</text>
+            <text x="346" y="199" text-anchor="middle" font-family="'Syne', sans-serif" font-size="9" font-weight="700" fill="rgba(255,255,255,0.9)">55%</text>
+          </g>
+          <rect x="68" y="58" width="6" height="212" fill="rgba(200,220,200,0.12)"/>
+          <rect x="272" y="58" width="6" height="212" fill="rgba(200,220,200,0.08)"/>
+          <rect x="68" y="256" width="210" height="3" fill="rgba(232,255,71,0.08)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label">Принцип работы</div>
+  <h2 class="section-title">Три шага к <span class="muted">чистому воздуху</span></h2>
+  <div class="bento">
+    <div class="bento-card col-4" style="text-align:center;padding:40px 32px">
+      <div style="font-size:48px;margin-bottom:16px">💨</div>
+      <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:8px">1</div>
+      <div class="card-title">Забор воздуха</div>
+      <div class="card-desc">Первый вентилятор всасывает воздух из помещения внутрь корпуса устройства.</div>
+    </div>
+    <div class="bento-card col-4 accent-card" style="text-align:center;padding:40px 32px">
+      <div style="font-size:48px;margin-bottom:16px">🌿</div>
+      <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;line-height:1;margin-bottom:8px">2</div>
+      <div class="card-title">Биофильтрация</div>
+      <div class="card-desc">Воздух проходит через слой живого мха — он задерживает пыль, поглощает CO₂ и вредные примеси, насыщая воздух O₂ и влагой.</div>
+    </div>
+    <div class="bento-card col-4" style="text-align:center;padding:40px 32px">
+      <div style="font-size:48px;margin-bottom:16px">✨</div>
+      <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:8px">3</div>
+      <div class="card-title">Чистый воздух</div>
+      <div class="card-desc">Второй вентилятор возвращает очищенный и увлажнённый воздух обратно в комнату.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BENTO GRID -->
+<section id="features">
+  <div class="section-label">Особенности</div>
+  <h2 class="section-title">Технологии, которые <span class="muted">говорят сами за себя</span></h2>
+  <div class="bento">
+    <div class="bento-card col-4 tall">
+      <div class="card-icon">🧠</div>
+      <div class="stat-big" id="stat-counter">0%</div>
+      <div class="card-title">Автономность</div>
+      <div class="card-desc">Умная система датчиков непрерывно следит за состоянием мха и параметрами воздуха — полив и освещение включаются автоматически.</div>
+      <div class="tag-list">
+        <span class="tag">Arduino</span>
+        <span class="tag">Автополив</span>
+      </div>
+    </div>
+    <div class="bento-card col-8 tall">
+      <div class="section-label" style="margin-bottom:8px">Интерактивно</div>
+      <div class="card-title">До и После MOXBOX</div>
+      <div class="card-desc" style="margin-bottom:0">Перетащите ползунок, чтобы увидеть разницу в качестве воздуха.</div>
+      <div class="ba-container" id="baContainer">
+        <div class="ba-before">CO₂ ↑</div>
+        <div class="ba-after" id="baAfter">O₂ ↑</div>
+        <div class="ba-handle" id="baHandle"></div>
+        <span class="ba-label before">До</span>
+        <span class="ba-label after">После</span>
+      </div>
+      <div class="card-desc" style="margin-top:16px">Живой мох поглощает углекислый газ и вредные примеси, насыщая воздух кислородом и влагой без химии.</div>
+    </div>
+    <div class="bento-card col-4 accent-card">
+      <div class="card-icon">🌿</div>
+      <div class="card-title">100% натуральная фильтрация</div>
+      <div class="card-desc">Никаких пластиковых фильтров и химии. Настоящее природное очищение силой живых растений.</div>
+    </div>
+    <div class="bento-card col-8">
+      <div class="card-icon">📊</div>
+      <div class="card-title">MOXBOX против обычных очистителей</div>
+      <div class="card-desc" style="margin-bottom:16px">Сравнение по ключевым параметрам</div>
+      <div class="perf-row"><span class="perf-label">MOXBOX</span><div class="perf-bar-wrap"><div class="perf-bar" data-w="96" style="width:0%"></div></div><span class="perf-val">96</span></div>
+      <div class="perf-row"><span class="perf-label">HEPA-фильтр</span><div class="perf-bar-wrap"><div class="perf-bar" data-w="61" style="width:0%;background:var(--bg4);border:none"></div></div><span class="perf-val" style="color:var(--text3)">61</span></div>
+      <div class="perf-row"><span class="perf-label">Угольный фильтр</span><div class="perf-bar-wrap"><div class="perf-bar" data-w="48" style="width:0%;background:var(--bg4)"></div></div><span class="perf-val" style="color:var(--text3)">48</span></div>
+      <div class="perf-row"><span class="perf-label">Ионизатор</span><div class="perf-bar-wrap"><div class="perf-bar" data-w="34" style="width:0%;background:var(--bg4)"></div></div><span class="perf-val" style="color:var(--text3)">34</span></div>
+    </div>
+    <div class="bento-card col-6">
+      <div class="card-icon">💡</div>
+      <div class="card-title">Экономичность</div>
+      <div class="card-desc">Потребление MOXBOX значительно ниже, чем у обычных электрических увлажнителей и очистителей. Фитолампы обеспечивают мху фотосинтез без лишних затрат.</div>
+    </div>
+    <div class="bento-card col-6">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Экологичность</div>
+      <div class="card-desc">Натуральные материалы и живые растения — устройство полностью безопасно для окружающей среды. Никаких расходников для утилизации.</div>
+    </div>
+    <div class="bento-card col-12">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px">
+        <div>
+          <div class="card-icon">🏠</div>
+          <div class="card-title">Подходит для любых помещений</div>
+          <div class="card-desc">Дома, офисы, школы, коворкинги, медицинские учреждения и зоны ожидания.</div>
+        </div>
+        <div style="display:flex;gap:32px;flex-shrink:0;flex-wrap:wrap">
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--accent)">5</div><div style="font-size:13px;color:var(--text3)">Датчиков</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800">24/7</div><div style="font-size:13px;color:var(--text3)">Автоматика</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800">3<span style="font-size:20px">г</span></div><div style="font-size:13px;color:var(--text3)">Гарантия</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SENSORS SECTION -->
+<section>
+  <div class="section-label">Умные датчики</div>
+  <h2 class="section-title">Система, которая <span class="muted">заботится сама</span></h2>
+  <div class="bento">
+    <div class="bento-card col-3" style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🌡️</div>
+      <div class="card-title" style="font-size:15px">Температура и влажность</div>
+      <div class="card-desc" style="font-size:13px">Датчик DHT11/22 непрерывно следит за микроклиматом</div>
+    </div>
+    <div class="bento-card col-3" style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">💧</div>
+      <div class="card-title" style="font-size:15px">Влажность почвы</div>
+      <div class="card-desc" style="font-size:13px">Контроль состояния мха — автополив при пересыхании</div>
+    </div>
+    <div class="bento-card col-3" style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🔆</div>
+      <div class="card-title" style="font-size:15px">Освещённость</div>
+      <div class="card-desc" style="font-size:13px">Фоторезистор управляет фитолампами и ночным режимом</div>
+    </div>
+    <div class="bento-card col-3" style="text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🫧</div>
+      <div class="card-title" style="font-size:15px">Уровень воды</div>
+      <div class="card-desc" style="font-size:13px">Индикатор сигнализирует при низком уровне резервуара</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT SHOWCASE -->
+<div class="product-section-wrap">
+  <section id="product" style="max-width:1200px">
+    <div class="product-grid">
+      <div class="product-visual product-visual-3d" id="productModel">
+        <div class="product-grid-lines"></div>
+        <div class="product-glow" id="productGlow" style="background:radial-gradient(circle, rgba(100,200,100,0.2) 0%, transparent 70%)"></div>
+        <svg class="moxbox-svg-product" viewBox="60 20 260 350" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="acrylicFront2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:rgba(200,220,200,0.18)"/>
+              <stop offset="100%" style="stop-color:rgba(120,160,120,0.06)"/>
+            </linearGradient>
+            <linearGradient id="acrylicRight2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:rgba(140,180,140,0.14)"/>
+              <stop offset="100%" style="stop-color:rgba(100,140,100,0.06)"/>
+            </linearGradient>
+            <linearGradient id="baseGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#c8c8c8"/>
+              <stop offset="100%" style="stop-color:#909090"/>
+            </linearGradient>
+            <linearGradient id="soilGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#3a2810"/>
+              <stop offset="100%" style="stop-color:#251a0a"/>
+            </linearGradient>
+            <linearGradient id="ledGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:rgba(232,255,71,0)"/>
+              <stop offset="30%" style="stop-color:rgba(232,255,71,0.9)"/>
+              <stop offset="70%" style="stop-color:rgba(255,255,200,1)"/>
+              <stop offset="100%" style="stop-color:rgba(232,255,71,0)"/>
+            </linearGradient>
+            <filter id="glow2"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="mossGlow2"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="ledGlow2"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <clipPath id="boxClip2"><rect x="68" y="58" width="210" height="250" rx="8"/></clipPath>
+            <clipPath id="rightClip2"><polygon points="278,58 340,88 340,308 278,308"/></clipPath>
+          </defs>
+          <polygon points="278,340 340,365 340,378 278,353" fill="#888"/>
+          <rect x="68" y="340" width="210" height="14" rx="0" fill="url(#baseGrad2)"/>
+          <polygon points="68,340 278,340 340,365 130,365" fill="#c8c8c8"/>
+          <polygon points="278,268 340,296 340,340 278,312" fill="rgba(30,40,30,0.85)" stroke="rgba(100,160,100,0.15)" stroke-width="0.5"/>
+          <rect x="68" y="268" width="210" height="72" fill="rgba(20,28,20,0.92)"/>
+          <rect x="90" y="285" width="56" height="38" rx="4" fill="#1a2a1a" stroke="rgba(100,200,100,0.2)" stroke-width="1"/>
+          <circle cx="118" cy="304" r="10" fill="#2a3a2a" stroke="rgba(100,200,100,0.3)" stroke-width="1"/>
+          <circle cx="118" cy="304" r="6" fill="#1a2a1a"/>
+          <circle cx="118" cy="304" r="2" fill="#4a8a4a"/>
+          <rect x="178" y="280" width="80" height="52" rx="3" fill="#0a2a4a" stroke="rgba(0,150,255,0.3)" stroke-width="1"/>
+          <rect x="182" y="284" width="72" height="44" rx="2" fill="#0d3560"/>
+          <line x1="185" y1="296" x2="250" y2="296" stroke="rgba(0,200,100,0.4)" stroke-width="0.8"/>
+          <line x1="185" y1="304" x2="250" y2="304" stroke="rgba(0,200,100,0.4)" stroke-width="0.8"/>
+          <circle cx="248" cy="288" r="3" fill="#00ff88" filter="url(#glow2)" class="mox-led-green"/>
+          <polygon points="278,58 340,88 340,268 278,238" fill="url(#acrylicRight2)" stroke="rgba(180,220,180,0.3)" stroke-width="1"/>
+          <rect x="68" y="58" width="210" height="210" rx="0" fill="url(#acrylicFront2)" stroke="rgba(180,220,180,0.25)" stroke-width="1"/>
+          <rect x="70" y="195" width="206" height="28" clip-path="url(#boxClip2)" fill="url(#soilGrad2)"/>
+          <g clip-path="url(#boxClip2)" filter="url(#mossGlow2)">
+            <rect x="70" y="138" width="206" height="58" fill="#2d6b20"/>
+            <ellipse cx="80" cy="152" rx="12" ry="8" fill="#5aad40"/>
+            <ellipse cx="100" cy="146" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="118" cy="153" rx="13" ry="9" fill="#4fa035"/>
+            <ellipse cx="138" cy="145" rx="11" ry="8" fill="#62b845"/>
+            <ellipse cx="155" cy="151" rx="12" ry="9" fill="#5aad40"/>
+            <ellipse cx="172" cy="145" rx="10" ry="7" fill="#70c855"/>
+            <ellipse cx="190" cy="152" rx="13" ry="8" fill="#4fa035"/>
+            <ellipse cx="208" cy="146" rx="11" ry="8" fill="#62b845"/>
+            <ellipse cx="225" cy="153" rx="12" ry="9" fill="#5aad40"/>
+            <ellipse cx="244" cy="147" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="262" cy="152" rx="9" ry="8" fill="#4fa035"/>
+            <ellipse cx="88" cy="165" rx="11" ry="7" fill="#4fa035"/>
+            <ellipse cx="128" cy="166" rx="10" ry="7" fill="#6abf50"/>
+            <ellipse cx="165" cy="167" rx="11" ry="9" fill="#70c855"/>
+            <ellipse cx="200" cy="166" rx="10" ry="8" fill="#4fa035"/>
+            <ellipse cx="237" cy="165" rx="11" ry="7" fill="#6abf50"/>
+          </g>
+          <g clip-path="url(#rightClip2)" opacity="0.6">
+            <polygon points="278,195 340,222 340,240 278,213" fill="url(#soilGrad2)"/>
+            <polygon points="278,138 340,165 340,195 278,165" fill="#2d6b20"/>
+            <ellipse cx="300" cy="152" rx="8" ry="5" fill="#5aad40"/>
+          </g>
+          <rect x="68" y="95" width="30" height="80" fill="rgba(20,20,20,0.9)" stroke="rgba(100,200,100,0.25)" stroke-width="1"/>
+          <line x1="68" y1="106" x2="98" y2="106" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="118" x2="98" y2="118" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="130" x2="98" y2="130" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="142" x2="98" y2="142" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="154" x2="98" y2="154" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <line x1="68" y1="166" x2="98" y2="166" stroke="rgba(80,80,80,0.8)" stroke-width="1.5"/>
+          <circle cx="83" cy="135" r="14" fill="url(#fanGrad)" stroke="rgba(60,60,60,0.8)" stroke-width="1"/>
+          <circle cx="83" cy="135" r="9" fill="#262626"/>
+          <circle cx="83" cy="135" r="3" fill="#3a3a3a"/>
+          <polygon points="278,38 340,68 340,88 278,58" fill="#b0b0b0"/>
+          <polygon points="68,38 278,38 340,68 130,68" fill="rgba(220,240,220,0.18)" stroke="rgba(200,240,200,0.3)" stroke-width="1"/>
+          <rect x="68" y="30" width="210" height="10" rx="2" fill="#c8c8c8"/>
+          <polygon points="278,30 340,58 340,68 278,40" fill="#a8a8a8"/>
+          <rect x="72" y="58" width="200" height="4" rx="2" fill="url(#ledGrad2)" filter="url(#ledGlow2)" class="mox-led"/>
+          <rect x="240" y="33" width="28" height="12" rx="6" fill="#1a1a1a"/>
+          <circle cx="258" cy="39" r="3.5" fill="#3399ff" filter="url(#glow2)" class="mox-led-blue"/>
+          <text x="102" y="110" font-family="'Syne', sans-serif" font-size="13" font-weight="800" fill="rgba(255,255,255,0.15)" letter-spacing="2">MOXBOX</text>
+          <rect x="68" y="58" width="6" height="212" fill="rgba(200,220,200,0.12)"/>
+        </svg>
+      </div>
+      <div class="product-info">
+        <div class="kicker">Конфигуратор</div>
+        <h2>Настройте под себя</h2>
+        <p>Выберите цвет корпуса, комплектацию и версию. MOXBOX адаптируется под ваше пространство — будь то спальня, офис или медицинский кабинет.</p>
+        <div class="config-section">
+          <div class="config-label">Цвет корпуса</div>
+          <div class="color-swatches">
+            <div class="swatch active" style="background:#e8ff47" onclick="selectColor(this,'rgba(232,255,71,0.2)')"></div>
+            <div class="swatch" style="background:#47c8ff" onclick="selectColor(this,'rgba(71,200,255,0.2)')"></div>
+            <div class="swatch" style="background:#6abf69" onclick="selectColor(this,'rgba(106,191,105,0.25)')"></div>
+            <div class="swatch" style="background:#c4c4c4" onclick="selectColor(this,'rgba(196,196,196,0.15)')"></div>
+            <div class="swatch" style="background:#1a1a1a;border:1px solid #444" onclick="selectColor(this,'rgba(255,255,255,0.05)')"></div>
+          </div>
+        </div>
+        <div class="config-section">
+          <div class="config-label">Комплектация</div>
+          <div class="variant-btns">
+            <button class="variant-btn active" onclick="selectVariant(this,'11 510 тг','15 990 тг')">Стандарт</button>
+            <button class="variant-btn" onclick="selectVariant(this,'21 590 тг','29 990 тг')">Про</button>
+            <button class="variant-btn" onclick="selectVariant(this,'35 990 тг','49 990 тг')">Макс</button>
+          </div>
+        </div>
+        <div class="price-block">
+          <span class="price-old" id="priceOld">15 990 тг</span>
+          <span class="price-new" id="priceNew">11 510 тг</span>
+          <span class="price-badge">−28%</span>
+        </div>
+        <button class="btn-checkout" onclick="openDrawer()">🛒 Оформить заказ</button>
+        <div class="checkout-note">
+          <span>🔒 Безопасная оплата</span>
+          <span>·</span>
+          <span>📦 Доставка 1–3 дня</span>
+          <span>·</span>
+          <span>↩ Возврат 30 дней</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER (HOME) -->
+<footer>
+  <div class="footer-logo">MOX<span>BOX</span></div>
+  <div class="footer-links">
+    <a href="#">Политика конфиденциальности</a>
+    <a href="#">Условия использования</a>
+    <a href="#">Оферта</a>
+    <a href="#">Реквизиты</a>
+  </div>
+  <div class="footer-copy">© 2025 MOXBOX. Все права защищены.</div>
+</footer>
+
+</div><!-- /page-home -->
+
+<!-- ==================== PAGE: CONTACTS ==================== -->
+<div id="page-contacts" style="display:none">
+
+<div class="page-hero">
+  <div class="page-label">Контакты</div>
+  <h1>Свяжитесь <span class="muted">с нами</span></h1>
+  <p>Мы всегда готовы помочь. Выберите удобный способ связи — ответим в течение часа.</p>
+</div>
+
+<section style="padding-top:0">
+  <div class="contact-grid">
+    <div>
+      <form class="contact-form" onsubmit="submitForm(event)">
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input class="form-input" type="text" placeholder="Иван Иванов" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="ivan@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон</label>
+          <input class="form-input" type="tel" placeholder="+7 (___) ___-__-__">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сообщение</label>
+          <textarea class="form-input" placeholder="Расскажите о вашем запросе..."></textarea>
+        </div>
+        <button class="btn-primary" type="submit" style="width:100%;padding:16px;font-size:15px">Отправить заявку</button>
+      </form>
+    </div>
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="contact-item-icon">📞</div>
+        <div class="contact-item-text">
+          <div class="label">Телефон</div>
+          <a href="tel:+78001234567">+7 (800) 123-45-67</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">✉️</div>
+        <div class="contact-item-text">
+          <div class="label">Email</div>
+          <a href="mailto:hello@moxbox.ru">hello@moxbox.ru</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">💬</div>
+        <div class="contact-item-text">
+          <div class="label">Telegram</div>
+          <a href="https://t.me/moxbox_official" target="_blank">@moxbox_official</a>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">📱</div>
+        <div class="contact-item-text">
+          <div class="label">WhatsApp</div>
+          <a href="https://wa.me/78001234567">+7 (800) 123-45-67</a>
+        </div>
+      </div>
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-pin"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">MOX<span>BOX</span></div>
+  <div class="footer-links">
+    <a href="#">Политика конфиденциальности</a>
+    <a href="#">Условия использования</a>
+    <a href="#">Оферта</a>
+    <a href="#">Реквизиты</a>
+  </div>
+  <div class="footer-copy">© 2025 MOXBOX. Все права защищены.</div>
+</footer>
+
+</div><!-- /page-contacts -->
+
+<!-- ==================== PAGE: FAQ ==================== -->
+<div id="page-faq" style="display:none">
+
+<div class="page-hero">
+  <div class="page-label">Вопросы</div>
+  <h1>Часто <span class="muted">задают</span></h1>
+  <p>Собрали ответы на самые популярные вопросы. Не нашли нужный? Напишите нам.</p>
+</div>
+
+<section style="padding-top:0">
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Сколько времени занимает доставка?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Стандартная доставка по России занимает 1–3 рабочих дня. Экспресс-доставка на следующий день доступна для Москвы и Санкт-Петербурга. Международная доставка — 5–10 дней.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Какие способы оплаты доступны?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Принимаем банковские карты (Visa, MasterCard, МИР), СБП, оплату через интернет-банки, а также наличные при получении. Доступна рассрочка 0% на 12 месяцев.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Есть ли гарантия и условия возврата?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Официальная гарантия производителя — 3 года. Если продукт не подошёл, вы можете вернуть его в течение 30 дней без объяснения причин и получить полный возврат средств.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Нужна ли специальная настройка?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Нет. MOXBOX готов к работе сразу из коробки. Первичная настройка занимает около 30 секунд — следуйте пошаговому руководству в приложении. Техническая поддержка доступна 24/7.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Можно ли использовать на нескольких устройствах?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Да. Один аккаунт поддерживает до 5 устройств одновременно. Все данные синхронизируются в реальном времени через наше защищённое облако.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Нужно ли ухаживать за мхом?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">MOXBOX сам заботится о мхе. Встроенный насос автоматически поливает растение по сигналу датчика влажности почвы. Вам нужно только периодически доливать воду в резервуар — устройство сообщит об этом световым или звуковым сигналом.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Шумит ли устройство ночью?<div class="faq-arrow"><span>+</span></div></button>
+      <div class="faq-a"><div class="faq-a-inner">Нет. MOXBOX оснащён ночным режимом: в тёмное время суток фоторезистор фиксирует отсутствие освещения и автоматически отключает вентиляторы и фитолампы, обеспечивая полную тишину.</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:64px;padding:48px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);text-align:center">
+    <div class="section-label" style="justify-content:center;display:flex">Остались вопросы?</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-1.5px;margin:12px 0 16px">Напишите нам напрямую</h2>
+    <p style="color:var(--text2);font-size:16px;margin-bottom:32px">Наша команда поддержки ответит в течение часа в рабочее время.</p>
+    <button class="btn-primary" onclick="showPage('contacts')">Написать в поддержку →</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">MOX<span>BOX</span></div>
+  <div class="footer-links">
+    <a href="#">Политика конфиденциальности</a>
+    <a href="#">Условия использования</a>
+    <a href="#">Оферта</a>
+    <a href="#">Реквизиты</a>
+  </div>
+  <div class="footer-copy">© 2025 MOXBOX. Все права защищены.</div>
+</footer>
+
+</div><!-- /page-faq -->
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h3>Оформление заказа</h3>
+    <div class="drawer-close" onclick="closeDrawer()">✕</div>
+  </div>
+  <div class="drawer-body">
+    <div class="step-indicator">
+      <div class="step-dot active" id="sd1"></div>
+      <div class="step-dot" id="sd2"></div>
+      <div class="step-dot" id="sd3"></div>
+    </div>
+    <div class="drawer-step active" id="dstep1">
+      <div class="drawer-summary">
+        <div class="row"><span>MOXBOX — Стандарт</span><span style="color:var(--text3);font-size:13px">×1</span></div>
+        <div class="row"><span>Цвет</span><span>Лимонный</span></div>
+        <div class="row"><span>Доставка</span><span>Бесплатно</span></div>
+        <div class="row total"><span>Итого</span><span style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">49 900 ₽</span></div>
+      </div>
+      <div class="form-group" style="margin-top:20px">
+        <label class="form-label">Имя</label>
+        <input class="form-input" type="text" placeholder="Иван Иванов">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="ivan@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Телефон</label>
+        <input class="form-input" type="tel" placeholder="+7 (___) ___-__-__">
+      </div>
+    </div>
+    <div class="drawer-step" id="dstep2">
+      <div class="form-group">
+        <label class="form-label">Адрес доставки</label>
+        <input class="form-input" type="text" placeholder="Город, улица, дом, квартира">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Индекс</label>
+        <input class="form-input" type="text" placeholder="123456">
+      </div>
+      <div class="config-label" style="margin-top:20px;margin-bottom:12px">Способ доставки</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--border2);cursor:pointer">
+          <input type="radio" name="delivery" checked> <span style="flex:1">Курьер (1–2 дня)</span> <span style="color:var(--accent)">Бесплатно</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--border);cursor:pointer">
+          <input type="radio" name="delivery"> <span style="flex:1">Пункт выдачи</span> <span style="color:var(--text2)">Бесплатно</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--border);cursor:pointer">
+          <input type="radio" name="delivery"> <span style="flex:1">Почта России</span> <span style="color:var(--text2)">390 ₽</span>
+        </label>
+      </div>
+    </div>
+    <div class="drawer-step" id="dstep3">
+      <div style="text-align:center;padding:20px 0">
+        <div class="success-icon">✅</div>
+        <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:12px">Заказ оформлен!</div>
+        <div style="font-size:15px;color:var(--text2);line-height:1.7">
+          Мы отправили подтверждение на вашу почту.<br>Номер заказа: <strong>#MXB-2025-0847</strong>
+        </div>
+        <div style="margin-top:28px;padding:16px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);text-align:left">
+          <div style="font-size:13px;color:var(--text3);margin-bottom:8px">Ожидаемая дата доставки</div>
+          <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700">15–17 января 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <button class="btn-primary" id="drawerNextBtn" style="width:100%;padding:16px;font-size:15px" onclick="drawerNext()">Продолжить →</button>
+    <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--text3)">🔒 SSL-шифрование · Безопасный платёж</div>
+  </div>
+</div>
+
+<script>
+// =====================
+// SPA PAGE ROUTING
+// =====================
+function showPage(page) {
+  document.getElementById('page-home').style.display = page === 'home' ? '' : 'none';
+  document.getElementById('page-contacts').style.display = page === 'contacts' ? '' : 'none';
+  document.getElementById('page-faq').style.display = page === 'faq' ? '' : 'none';
+  // Update active nav link
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (page === 'contacts') document.getElementById('nav-contacts').classList.add('active');
+  if (page === 'faq') document.getElementById('nav-faq').classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'home') initObserver();
+}
+
+// =====================
+// THEME TOGGLE
+// =====================
+function toggleTheme() {
+  const current = document.body.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  document.body.setAttribute('data-theme', next);
+  localStorage.setItem('nova-theme', next);
+}
+(function () {
+  const saved = localStorage.getItem('nova-theme');
+  if (saved) document.body.setAttribute('data-theme', saved);
+})();
+
+// =====================
+// DRAWER (ORDER FORM)
+// =====================
+let drawerStep = 1;
+function openDrawer() {
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => resetDrawer(), 400);
+}
+function resetDrawer() {
+  drawerStep = 1;
+  document.querySelectorAll('.drawer-step').forEach((s, i) => s.classList.toggle('active', i === 0));
+  document.querySelectorAll('.step-dot').forEach((d, i) => d.classList.toggle('active', i === 0));
+  document.getElementById('drawerNextBtn').textContent = 'Продолжить →';
+}
+function drawerNext() {
+  if (drawerStep === 3) { closeDrawer(); return; }
+  drawerStep++;
+  document.querySelectorAll('.drawer-step').forEach((s, i) => s.classList.toggle('active', i === drawerStep - 1));
+  document.querySelectorAll('.step-dot').forEach((d, i) => d.classList.toggle('active', i < drawerStep));
+  if (drawerStep === 2) document.getElementById('drawerNextBtn').textContent = 'Перейти к оплате →';
+  if (drawerStep === 3) document.getElementById('drawerNextBtn').textContent = 'Закрыть';
+}
+
+// =====================
+// FAQ ACCORDION
+// =====================
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// =====================
+// BEFORE / AFTER SLIDER
+// =====================
+function initBeforeAfter() {
+  const ba = document.getElementById('baContainer');
+  const baAfter = document.getElementById('baAfter');
+  const baHandle = document.getElementById('baHandle');
+  if (!ba) return;
+  let dragging = false;
+  function setBA(e) {
+    const rect = ba.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    baAfter.style.clipPath = `inset(0 ${(1 - x) * 100}% 0 0)`;
+    baHandle.style.left = x * 100 + '%';
+  }
+  ba.addEventListener('mousedown', e => { dragging = true; setBA(e); });
+  window.addEventListener('mousemove', e => { if (dragging) setBA(e); });
+  window.addEventListener('mouseup', () => dragging = false);
+  ba.addEventListener('touchstart', e => { dragging = true; setBA(e); }, { passive: true });
+  window.addEventListener('touchmove', e => { if (dragging) setBA(e); }, { passive: true });
+  window.addEventListener('touchend', () => dragging = false);
+}
+
+// =====================
+// PRODUCT CONFIGURATOR
+// =====================
+function selectColor(el, glow) {
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('productGlow').style.background =
+    `radial-gradient(circle, ${glow} 0%, transparent 70%)`;
+}
+function selectVariant(el, newPrice, oldPrice) {
+  document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('priceNew').textContent = newPrice;
+  document.getElementById('priceOld').textContent = oldPrice;
+}
+
+// =====================
+// CONTACT FORM SUBMIT
+// =====================
+function submitForm(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.textContent = '✅ Заявка отправлена!';
+  btn.style.background = 'var(--bg3)';
+  btn.style.color = 'var(--text)';
+  setTimeout(() => {
+    btn.textContent = 'Отправить заявку';
+    btn.style.background = '';
+    btn.style.color = '';
+    e.target.reset();
+  }, 3000);
+}
+
+// =====================
+// ANIMATED STAT COUNTER
+// =====================
+function animateCounter(el, target, suffix) {
+  let start = 0;
+  const duration = 1500;
+  const startTime = performance.now();
+  function step(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(ease * target) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// =====================
+// INTERSECTION OBSERVER
+// =====================
+function initObserver() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.perf-bar').forEach(b => {
+          b.style.width = b.dataset.w + '%';
+        });
+        const sc = document.getElementById('stat-counter');
+        if (sc && sc.textContent === '0%') animateCounter(sc, 100, '%');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.bento').forEach(b => observer.observe(b));
+}
+
+// =====================
+// INIT
+// =====================
+document.addEventListener('DOMContentLoaded', () => {
+  initBeforeAfter();
+  initObserver();
+});
+</script>
+</body>
+</html>
